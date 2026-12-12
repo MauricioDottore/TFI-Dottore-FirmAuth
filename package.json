@@ -1,0 +1,40 @@
+{
+  "name": "firmauth-sqlserver",
+  "version": "1.0.0",
+  "description": "FirmAuth: firma de documentos con passkeys y evidencia verificable (variante para SQL Server 2022)",
+  "type": "module",
+  "scripts": {
+    "start": "node app/servidor.js",
+    "diagnostico": "node scripts/diagnostico.js",
+    "probar:correo": "node scripts/probar-correo.js",
+    "migrar": "node scripts/migrar.js",
+    "inicializar": "node scripts/inicializar.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=60000 tests/*.test.js",
+    "verificar": "node scripts/verificar.js",
+    "resguardo": "node scripts/resguardo.js",
+    "restaurar": "node scripts/restaurar.js",
+    "lint": "eslint .",
+    "cobertura": "node --test --test-concurrency=1 --test-timeout=60000 --experimental-test-coverage --test-coverage-include=\"app/**\" --test-coverage-include=\"src/**\" tests/*.test.js",
+    "generar:sqlserver": "node scripts/generar-sqlserver.mjs",
+    "auditar": "npm audit --omit=dev",
+    "emisor:generar": "node scripts/generar-clave-emisor.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@simplewebauthn/browser": "^13.1.0",
+    "@simplewebauthn/server": "^13.1.1",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.4",
+    "mssql": "^11.0.1",
+    "nodemailer": "^10.6.1",
+    "pdfkit": "^0.15.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0"
+  }
+}

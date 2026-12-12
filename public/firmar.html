@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmar documento · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main class="angosto">
+  <div class="marca-grande f22">FirmAuth</div>
+  <div id="msg" class="oculto"></div>
+  <section id="contenido" class="oculto">
+    <p class="bajada" id="invita"></p>
+    <h1 id="titulo">Cargando documento…</h1>
+    <div class="ficha my16"><div id="sello"></div><dl id="datos"></dl></div>
+    <iframe class="visor" id="visor" title="Documento a firmar"></iframe>
+    <p class="solo-escritorio"><a id="abrir">Abrir el PDF en otra pestaña</a></p>
+    <p><a id="abrirMovil" class="boton solo-celular">Ver documento (PDF)</a></p>
+    <div id="acciones" class="hoja oculto">
+      <p>Revisá el documento. Al firmar, tu passkey firma esta huella: si el archivo cambiara, la firma dejaría de valer.</p>
+      <div class="acciones">
+        <button class="principal" id="firmar" type="button">Firmar con mi passkey</button>
+        <button id="mostrarRechazo" type="button">Rechazar</button>
+      </div>
+      <form id="rechazo" class="oculto">
+        <label for="motivo">¿Por qué rechazás el documento?</label>
+        <textarea id="motivo" required minlength="3"></textarea>
+        <div class="acciones"><button class="peligro" type="submit">Confirmar rechazo</button></div>
+      </form>
+      <p class="ayuda">No necesitás crear una cuenta. Si es la primera vez, primero se crea tu passkey y después firmás.</p>
+    </div>
+  </section>
+  <p class="nota-legal">Firma electrónica en los términos del art. 5 de la Ley 25.506. No reemplaza la firma digital ni la certificación de un escribano.</p>
+</main>
+<script type="module" src="js/firmar.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+name: Integración continua
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm audit --omit=dev --audit-level=moderate
+  pruebas-postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: firmauth, POSTGRES_PASSWORD: firmauth, POSTGRES_DB: firmauth_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U firmauth" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL_TEST: postgres://firmauth:firmauth@localhost:5432/firmauth_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+  pruebas-sqlserver:
+    runs-on: ubuntu-latest
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env: { ACCEPT_EULA: "Y", MSSQL_SA_PASSWORD: "Firm.Auth.2026!" }
+        ports: ["1433:1433"]
+    env:
+      DATABASE_URL_TEST: "Server=localhost,1433;Database=firmauth_test;User Id=sa;Password=Firm.Auth.2026!;Encrypt=true;TrustServerCertificate=true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: node scripts/generar-sqlserver.mjs variantes/sqlserver
+      - run: sleep 20 && npm ci && npm test
+        working-directory: variantes/sqlserver

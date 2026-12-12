@@ -1,0 +1,6 @@
+node_modules/
+almacen/
+resguardos/
+.env
+claves/
+*.pem

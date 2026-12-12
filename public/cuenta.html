@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main class="angosto">
+  <h1>Mi cuenta</h1>
+  <p class="bajada" id="bajada"></p>
+  <section class="hoja">
+    <h2 class="mt0">Cambiar mi clave</h2>
+    <p>Tu clave es una passkey guardada en tu dispositivo. Si registrás una nueva, la anterior deja de funcionar.</p>
+    <div class="acciones"><button class="principal" id="cambiar" type="button">Registrar una nueva passkey</button></div>
+    <div id="msg" class="oculto"></div>
+  </section>
+</main>
+<script type="module" src="js/cuenta.js"></script>
+</body>
+</html>

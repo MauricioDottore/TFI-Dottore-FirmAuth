@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Auditoría</h1>
+  <p class="bajada">Cada cambio queda registrado con quién lo hizo, cuándo, el valor anterior y el nuevo. La auditoría no se puede modificar.</p>
+  <div id="msg" class="oculto"></div>
+  <h2>Trazabilidad de un documento</h2>
+  <form id="formDoc" class="opciones"><label for="doc">Documento</label><select class="max420" id="doc"></select><button type="submit">Consultar</button></form>
+  <p class="ayuda" id="integridad"></p>
+  <div class="desplazable"><table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Registro</th><th scope="col">Operación</th><th scope="col">Campo</th><th scope="col">Valor anterior</th><th scope="col">Valor nuevo</th></tr></thead>
+    <tbody id="traza"><tr><td colspan="7" class="vacio">Elegí un documento.</td></tr></tbody>
+  </table></div>
+  <h2>Inicios y cierres de sesión</h2>
+  <form id="formSes" class="opciones">
+    <label>Desde <input id="desde" type="date"></label><label>Hasta <input id="hasta" type="date"></label><button type="submit">Consultar</button>
+  </form>
+  <div class="desplazable mt10"><table class="tabla">
+    <thead><tr><th scope="col">Usuario</th><th scope="col" class="num">Ingresos</th><th scope="col" class="num">Ingresos fallidos</th><th scope="col" class="num">Cierres</th><th scope="col">Último ingreso</th></tr></thead>
+    <tbody id="resumen"></tbody>
+  </table></div>
+  <div class="desplazable mt12"><table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Evento</th><th scope="col">Resultado</th><th scope="col">IP</th></tr></thead>
+    <tbody id="detalle"></tbody>
+  </table></div>
+</main>
+<script type="module" src="js/auditoria.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+node_modules
+almacen
+claves
+resguardos
+variantes
+.git
+.env
+docs/capturas
+tests
+*.md

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentos · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <div class="encabezado">
+    <div><h1>Documentos</h1><p class="bajada">Seguí el estado de cada documento y de cada firmante.</p></div>
+    <a class="boton principal" href="nuevo.html">Nuevo documento</a>
+  </div>
+  <div class="opciones" id="filtros" role="group" aria-label="Filtrar por estado"></div>
+  <div class="desplazable mt14"><table class="tabla">
+    <thead><tr><th scope="col">Título</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col" class="num">Firmas</th><th scope="col">Enviado</th><th scope="col">Cargado por</th></tr></thead>
+    <tbody id="filas"><tr><td colspan="6" class="vacio">Cargando…</td></tr></tbody>
+  </table></div>
+</main>
+<script type="module" src="js/panel.js"></script>
+</body>
+</html>

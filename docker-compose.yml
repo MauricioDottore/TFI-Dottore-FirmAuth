@@ -1,0 +1,29 @@
+# Entorno local de evaluación: la aplicación y PostgreSQL. Para producción hace falta HTTPS delante (proxy inverso) y NODE_ENV=production.
+services:
+  bd:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: firmauth
+      POSTGRES_PASSWORD: ${BD_CLAVE:-cambiar-esta-clave}
+      POSTGRES_DB: firmauth
+    volumes: [bd_datos:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U firmauth"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    depends_on:
+      bd: { condition: service_healthy }
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://firmauth:${BD_CLAVE:-cambiar-esta-clave}@bd:5432/firmauth
+      ORIGEN: http://localhost:4000
+      RP_ID: localhost
+    ports: ["4000:4000"]
+    volumes: [app_datos:/datos]
+    # Instala la base y muestra el enlace para registrar la passkey del administrador; después arranca el servidor.
+    command: sh -c "node scripts/inicializar.js && node app/servidor.js"
+volumes:
+  bd_datos:
+  app_datos:

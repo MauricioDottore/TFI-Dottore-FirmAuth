@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verificar certificado · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main class="angosto">
+  <div class="marca-grande f22">FirmAuth</div>
+  <h1>Verificar un certificado</h1>
+  <p class="bajada">Comprobá que un documento no cambió y que sus firmas son válidas. No necesitás cuenta. También podés verificarlo sin conexión con el verificador independiente.</p>
+  <form id="form" class="hoja">
+    <label for="doc">Documento PDF</label><input id="doc" type="file" accept="application/pdf" required>
+    <label for="cert">Archivo verificable (.json)</label><input id="cert" type="file" accept="application/json,.json" required>
+    <div class="acciones"><button class="principal" type="submit">Verificar</button></div>
+  </form>
+  <div id="msg" class="oculto"></div>
+  <section id="resultado" class="hoja oculto"></section>
+  <p class="nota-legal"><a href="/">Ingresar a FirmAuth</a></p>
+</main>
+<script type="module" src="js/verificar.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuevo documento · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Nuevo documento</h1>
+  <p class="bajada">Cargá el PDF y definí quiénes lo firman. La huella del archivo queda registrada al guardarlo: cualquier cambio posterior se detecta.</p>
+  <form id="form" class="hoja">
+    <div class="fila">
+      <div><label for="titulo">Título</label><input id="titulo" type="text" maxlength="160" required></div>
+      <div><label for="tipo">Tipo</label><select id="tipo" required></select></div>
+    </div>
+    <p class="ayuda" id="excluidos"></p>
+    <label for="archivo">Archivo PDF (hasta 20 MB)</label>
+    <input id="archivo" type="file" accept="application/pdf" required>
+    <p class="ayuda" id="huella"></p>
+    <h2>Firmantes</h2>
+    <div class="desplazable"><table class="tabla">
+      <thead><tr><th scope="col">Orden</th><th scope="col">Nombre</th><th scope="col">Email</th><th scope="col"></th></tr></thead>
+      <tbody id="firmantes"></tbody>
+    </table></div>
+    <div class="acciones"><button type="button" class="chico" id="agregar">Agregar firmante</button></div>
+    <div class="fila mt8">
+      <div><label>Orden de firma</label><div class="opciones">
+        <label><input type="radio" name="orden" value="1" checked> Uno después de otro</label>
+        <label><input type="radio" name="orden" value="0"> Todos a la vez</label></div></div>
+      <div><label for="dias">Vencimiento de la invitación (días)</label><input id="dias" type="number" min="1" max="30" value="7" required></div>
+    </div>
+    <div id="msg" class="oculto"></div>
+    <div class="acciones">
+      <button class="principal" type="submit" data-enviar="1">Guardar y enviar a firma</button>
+      <button type="submit" data-enviar="0">Guardar como borrador</button>
+      <a class="boton" href="panel.html">Cancelar</a>
+    </div>
+  </form>
+</main>
+<script type="module" src="js/nuevo.js"></script>
+</body>
+</html>

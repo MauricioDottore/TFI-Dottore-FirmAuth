@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documento · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <p><a href="panel.html">Volver a documentos</a></p>
+  <div id="msg" class="oculto"></div>
+  <section id="cabecera" class="hoja"></section>
+  <h2>Firmantes</h2>
+  <div class="desplazable"><table class="tabla">
+    <thead><tr><th scope="col">Orden</th><th scope="col">Firmante</th><th scope="col">Estado</th><th scope="col">Vence</th><th scope="col">Firmó</th><th scope="col">Autenticador</th><th scope="col"></th></tr></thead>
+    <tbody id="firmantes"></tbody>
+  </table></div>
+  <section id="bloqueCert" class="oculto">
+    <h2>Certificados de evidencia</h2>
+    <div class="desplazable"><table class="tabla"><thead><tr><th scope="col">Emitido</th><th scope="col">Hash del certificado</th><th scope="col">Descargar</th></tr></thead><tbody id="certificados"></tbody></table></div>
+  </section>
+  <h2>Historial</h2>
+  <p class="ayuda" id="integridad"></p>
+  <div class="desplazable"><table class="tabla">
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Evento</th><th scope="col">Quién</th><th scope="col">Hash</th></tr></thead>
+    <tbody id="eventos"></tbody>
+  </table></div>
+</main>
+<script type="module" src="js/detalle.js"></script>
+</body>
+</html>

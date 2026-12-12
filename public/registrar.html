@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registrar passkey · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<div class="portada">
+  <div class="hoja">
+    <div class="marca-grande">FirmAuth</div>
+    <h1 id="titulo">Registrá tu passkey</h1>
+    <p class="bajada" id="bajada">Cargando…</p>
+    <div class="acciones"><button class="principal oculto" id="registrar" type="button">Registrar mi passkey</button></div>
+    <div id="msg" class="oculto"></div>
+    <p class="ayuda">La passkey queda guardada en tu dispositivo. FirmAuth solo guarda su clave pública: nunca tu huella ni tu rostro.</p>
+  </div>
+</div>
+<script type="module" src="js/registrar.js"></script>
+</body>
+</html>

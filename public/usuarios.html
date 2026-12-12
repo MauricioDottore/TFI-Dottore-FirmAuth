@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usuarios · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Usuarios</h1>
+  <p class="bajada">Cada usuario recibe un enlace por email para registrar su passkey. Eliminar un usuario lo da de baja sin borrar su historial.</p>
+  <div id="msg" class="oculto"></div>
+  <div class="desplazable"><table class="tabla">
+    <thead><tr><th scope="col">Usuario</th><th scope="col">Email</th><th scope="col">Grupos</th><th scope="col">Estado</th><th scope="col">Passkey</th><th scope="col"></th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table></div>
+  <h2 id="tituloForm">Agregar usuario</h2>
+  <form id="form" class="hoja">
+    <div class="fila">
+      <div><label for="nombre">Usuario</label><input id="nombre" type="text" autocapitalize="none" pattern="[a-z0-9._\-]{3,40}" required>
+        <p class="ayuda">De 3 a 40 caracteres: minúsculas, números, punto o guion.</p></div>
+      <div><label for="email">Email</label><input id="email" type="email" required></div>
+    </div>
+    <label>Grupos</label><div class="opciones" id="grupos"></div>
+    <div class="acciones"><button class="principal" type="submit" id="guardar">Agregar usuario</button><button type="button" id="cancelar" class="oculto">Cancelar</button></div>
+  </form>
+</main>
+<script type="module" src="js/usuarios.js"></script>
+</body>
+</html>

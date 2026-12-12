@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ingresar · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<div class="portada dividida">
+  <aside class="lado" aria-label="Qué es FirmAuth">
+    <div class="contenido">
+      <div class="sello-grande" aria-hidden="true"><span>SHA-256<br>passkey<br>evidencia</span></div>
+      <h2>Cada firma deja una prueba que se puede verificar.</h2>
+      <p>Firma electrónica con passkeys y un certificado que cualquiera puede comprobar, sin instalar nada.</p>
+    </div>
+  </aside>
+  <div class="formulario"><div class="hoja">
+    <div class="marca-grande">FirmAuth</div>
+    <p class="bajada">Ingresá para firmar y seguir tus documentos.</p>
+    <form id="ingreso">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" type="text" autocomplete="username webauthn" autocapitalize="none" required>
+      <div class="acciones"><button class="principal" type="submit">Ingresar con mi passkey</button></div>
+      <p class="ayuda">Se te va a pedir la huella, el rostro o el PIN de tu dispositivo.</p>
+    </form>
+    <div id="msg" class="oculto"></div>
+    <details>
+      <summary class="enlace">¿Perdiste el acceso a tu passkey?</summary>
+      <form id="recuperar">
+        <label for="email">Email de tu usuario</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <div class="acciones"><button type="submit">Enviarme un enlace</button></div>
+      </form>
+    </details>
+    <p class="nota-legal"><a href="verificar.html">Verificar un certificado de evidencia</a></p>
+  </div></div>
+</div>
+<script type="module" src="js/index.js"></script>
+</body>
+</html>

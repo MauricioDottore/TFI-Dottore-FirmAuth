@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reportes · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Reportes de gestión</h1>
+  <p class="bajada">Información para decidir dónde se demoran las firmas y cómo resulta el trabajo de cada usuario.</p>
+  <h2>Tiempo hasta completar la firma, por tipo de documento</h2>
+  <p class="ayuda">Horas promedio desde el envío hasta la última firma. La meta del proyecto es menos de 48 horas (línea punteada).</p>
+  <svg id="g1" class="grafico" viewBox="0 0 760 300" role="img" aria-label="Horas promedio hasta la firma por tipo y mes"></svg>
+  <div class="leyenda" id="ley1"></div>
+  <div class="desplazable mt12"><table class="tabla"><thead><tr><th scope="col">Mes</th><th scope="col">Tipo</th><th scope="col" class="num">Documentos</th><th scope="col" class="num">Horas promedio</th></tr></thead><tbody id="t1"></tbody></table></div>
+  <h2>Resultado de los circuitos por usuario</h2>
+  <svg id="g2" class="grafico" viewBox="0 0 760 260" role="img" aria-label="Documentos completados, rechazados y bloqueados por usuario"></svg>
+  <div class="leyenda"><span class="c-verde">Completados</span><span class="c-violeta">En firma</span><span class="c-dorado">Rechazados</span><span class="c-rojo">Bloqueados</span></div>
+  <div class="desplazable mt12"><table class="tabla"><thead><tr><th scope="col">Usuario</th><th scope="col" class="num">Total</th><th scope="col" class="num">Completados</th><th scope="col" class="num">Rechazados</th><th scope="col" class="num">Bloqueados</th><th scope="col" class="num">Tasa de éxito</th></tr></thead><tbody id="t2"></tbody></table></div>
+</main>
+<script type="module" src="js/reportes.js"></script>
+</body>
+</html>

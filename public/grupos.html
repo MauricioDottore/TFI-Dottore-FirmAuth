@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grupos · FirmAuth</title>
+<link rel="stylesheet" href="estilos.css">
+<script src="/vendor/index.umd.min.js"></script>
+</head>
+<body>
+<main>
+  <h1>Grupos y permisos</h1>
+  <p class="bajada">Un grupo otorga permisos y puede contener otros grupos: quien está en Gerencia también tiene los permisos de Operativo. No se permiten ciclos.</p>
+  <div id="msg" class="oculto"></div>
+  <div class="desplazable"><table class="tabla">
+    <thead><tr><th scope="col">Grupo</th><th scope="col">Permisos</th><th scope="col">Contiene</th><th scope="col" class="num">Usuarios</th><th scope="col"></th></tr></thead>
+    <tbody id="filas"></tbody>
+  </table></div>
+  <h2 id="tituloForm">Agregar grupo</h2>
+  <form id="form" class="hoja">
+    <div class="fila">
+      <div><label for="codigo">Código</label><input id="codigo" type="text" pattern="[A-Za-z0-9_]{3,30}" required></div>
+      <div><label for="descripcion">Descripción</label><input id="descripcion" type="text" required></div>
+    </div>
+    <label>Permisos</label><div class="opciones" id="permisos"></div>
+    <label>Grupos que contiene</label><div class="opciones" id="hijos"></div>
+    <div class="acciones"><button class="principal" type="submit" id="guardar">Agregar grupo</button><button type="button" id="cancelar" class="oculto">Cancelar</button></div>
+  </form>
+</main>
+<script type="module" src="js/grupos.js"></script>
+</body>
+</html>

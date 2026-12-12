@@ -1,0 +1,1345 @@
+openapi: 3.0.3
+info:
+  title: API de FirmAuth
+  version: 2.0.0
+  description: 'Firma electrónica de documentos con passkeys y evidencia verificable. La sesión se mantiene con la cookie fa_sid (HttpOnly, SameSite=Strict).
+    Los pedidos que modifican datos deben provenir del propio sitio (cabecera Origin). Los errores devuelven {"error": "texto"}; los inesperados
+    agregan un "id" de pedido para soporte.'
+servers:
+- url: http://localhost:4000
+  description: Desarrollo
+tags:
+- name: Sesión
+- name: Enlaces
+- name: Usuarios
+- name: Grupos
+- name: Documentos
+- name: Firma
+- name: Evidencia
+- name: Auditoría y reportes
+- name: Sistema
+paths:
+  /salud:
+    get:
+      tags:
+      - Sistema
+      summary: Chequeo de vida del proceso
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+  /listo:
+    get:
+      tags:
+      - Sistema
+      summary: Chequeo de disponibilidad (base de datos y almacenamiento)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '503':
+          description: No disponible
+  /.well-known/firmauth-emisor.json:
+    get:
+      tags:
+      - Evidencia
+      summary: Huella publicada de la clave del emisor
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      description: Punto de referencia para verificar certificados fuera del sistema.
+  /api/sesion:
+    get:
+      tags:
+      - Sesión
+      summary: Usuario de la sesión y sus permisos
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Sesión
+      summary: Inicia sesión con la passkey
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados intentos fallidos (bloqueo de 15 minutos)
+        '401':
+          description: Passkey no válida
+      description: Emite un identificador de sesión nuevo. Exige verificación de usuario (huella, rostro o PIN).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaPasskey'
+  /api/sesion/opciones:
+    post:
+      tags:
+      - Sesión
+      summary: Pide el desafío para ingresar con passkey
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      description: 'Un usuario inexistente recibe una credencial falsa estable: la respuesta no revela si existe.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                usuario:
+                  type: string
+                  maxLength: 40
+  /api/sesion/cerrar:
+    post:
+      tags:
+      - Sesión
+      summary: Cierra la sesión
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+      security:
+      - sesion: []
+  /api/recuperar:
+    post:
+      tags:
+      - Sesión
+      summary: Pide un enlace para recuperar el acceso
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      description: Responde siempre lo mismo y envía el email después.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+  /api/cuenta/clave/opciones:
+    post:
+      tags:
+      - Sesión
+      summary: Pide el desafío para registrar una nueva passkey
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+      security:
+      - sesion: []
+  /api/cuenta/clave/verificar:
+    post:
+      tags:
+      - Sesión
+      summary: Registra la nueva passkey y revoca las anteriores
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+      security:
+      - sesion: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaPasskey'
+  /api/enlaces/{t}:
+    get:
+      tags:
+      - Enlaces
+      summary: Valida un enlace de alta, reseteo o recuperación
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '404':
+          description: Inválido, usado o vencido
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/enlaces/{t}/opciones:
+    post:
+      tags:
+      - Enlaces
+      summary: Pide el desafío para registrar la passkey
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/enlaces/{t}/verificar:
+    post:
+      tags:
+      - Enlaces
+      summary: Registra la passkey (el enlace es de un solo uso)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaPasskey'
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/usuarios:
+    get:
+      tags:
+      - Usuarios
+      summary: Usuarios de la organización
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_USUARIOS
+      security:
+      - sesion: []
+      x-permiso: SEG_USUARIOS
+    post:
+      tags:
+      - Usuarios
+      summary: Alta de usuario con grupos
+      responses:
+        '201':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_USUARIOS
+        '409':
+          description: El usuario ya existe
+      security:
+      - sesion: []
+      x-permiso: SEG_USUARIOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - nombreUsuario
+              - email
+              properties:
+                nombreUsuario:
+                  type: string
+                  pattern: ^[a-z0-9._-]{3,40}$
+                email:
+                  type: string
+                grupos:
+                  type: array
+                  items:
+                    type: string
+  /api/usuarios/{id}:
+    put:
+      tags:
+      - Usuarios
+      summary: Modifica email y grupos
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_USUARIOS
+        '409':
+          description: La organización quedaría sin administradores
+      security:
+      - sesion: []
+      x-permiso: SEG_USUARIOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                grupos:
+                  type: array
+                  items:
+                    type: string
+      parameters:
+      - $ref: '#/components/parameters/id'
+    delete:
+      tags:
+      - Usuarios
+      summary: Baja lógica
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_USUARIOS
+        '409':
+          description: No se puede eliminar a sí mismo ni al último administrador
+      security:
+      - sesion: []
+      x-permiso: SEG_USUARIOS
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/usuarios/{id}/resetear:
+    post:
+      tags:
+      - Usuarios
+      summary: Revoca la passkey y envía un enlace nuevo
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_USUARIOS
+      security:
+      - sesion: []
+      x-permiso: SEG_USUARIOS
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/permisos:
+    get:
+      tags:
+      - Grupos
+      summary: Catálogo de permisos
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_GRUPOS
+      security:
+      - sesion: []
+      x-permiso: SEG_GRUPOS
+  /api/grupos:
+    get:
+      tags:
+      - Grupos
+      summary: Grupos de la organización
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_GRUPOS
+      security:
+      - sesion: []
+      x-permiso: SEG_GRUPOS
+    post:
+      tags:
+      - Grupos
+      summary: 'Crea un grupo (Composite: puede contener otros grupos, sin ciclos)'
+      responses:
+        '201':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_GRUPOS
+      security:
+      - sesion: []
+      x-permiso: SEG_GRUPOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: &id001
+              type: object
+              required:
+              - codigo
+              - descripcion
+              properties:
+                codigo:
+                  type: string
+                  pattern: ^[A-Z0-9_]{3,30}$
+                descripcion:
+                  type: string
+                  maxLength: 120
+                permisos:
+                  type: array
+                  items:
+                    type: string
+                hijos:
+                  type: array
+                  items:
+                    type: string
+  /api/grupos/{id}:
+    put:
+      tags:
+      - Grupos
+      summary: Modifica un grupo
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_GRUPOS
+      security:
+      - sesion: []
+      x-permiso: SEG_GRUPOS
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: *id001
+      parameters:
+      - $ref: '#/components/parameters/id'
+    delete:
+      tags:
+      - Grupos
+      summary: Elimina un grupo sin usuarios
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso SEG_GRUPOS
+      security:
+      - sesion: []
+      x-permiso: SEG_GRUPOS
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/documentos/tipos:
+    get:
+      tags:
+      - Documentos
+      summary: Tipos admitidos y excluidos
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_CARGAR
+      security:
+      - sesion: []
+      x-permiso: DOC_CARGAR
+  /api/documentos:
+    get:
+      tags:
+      - Documentos
+      summary: Lista de documentos (hasta 200)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_CARGAR
+      security:
+      - sesion: []
+      x-permiso: DOC_CARGAR
+    post:
+      tags:
+      - Documentos
+      summary: Carga un documento y sus firmantes
+      responses:
+        '201':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_CARGAR
+        '413':
+          description: Supera el tamaño permitido
+        '422':
+          description: Tipo que exige escritura pública u otra forma especial
+      description: Admite hasta 30 MB de cuerpo (el PDF viaja en base64).
+      security:
+      - sesion: []
+      x-permiso: DOC_CARGAR
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoDocumento'
+  /api/documentos/{id}:
+    get:
+      tags:
+      - Documentos
+      summary: 'Detalle: firmantes, eventos, integridad de la cadena y certificados'
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_CARGAR
+        '404':
+          description: Inexistente o de otra organización
+      security:
+      - sesion: []
+      x-permiso: DOC_CARGAR
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/documentos/{id}/archivo:
+    get:
+      tags:
+      - Documentos
+      summary: PDF original
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_CARGAR
+      security:
+      - sesion: []
+      x-permiso: DOC_CARGAR
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/documentos/{id}/enviar:
+    post:
+      tags:
+      - Documentos
+      summary: Envía a firma e invita
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_ENVIAR
+        '409':
+          description: El estado del documento no lo admite
+      security:
+      - sesion: []
+      x-permiso: DOC_ENVIAR
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/documentos/{id}/firmantes/{fid}/reenviar:
+    post:
+      tags:
+      - Documentos
+      summary: Reenvía la invitación de un firmante vencido
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso DOC_ENVIAR
+      security:
+      - sesion: []
+      x-permiso: DOC_ENVIAR
+      parameters:
+      - $ref: '#/components/parameters/id'
+      - $ref: '#/components/parameters/fid'
+  /api/documentos/{id}/certificado:
+    post:
+      tags:
+      - Evidencia
+      summary: Emite el certificado de evidencia
+      responses:
+        '201':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso EVI_EMITIR
+        '409':
+          description: Documento incompleto o cadena de auditoría alterada
+      security:
+      - sesion: []
+      x-permiso: EVI_EMITIR
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/certificados/{id}.{ext}:
+    get:
+      tags:
+      - Evidencia
+      summary: Descarga el certificado (pdf o json)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso EVI_EMITIR
+      security:
+      - sesion: []
+      x-permiso: EVI_EMITIR
+      parameters:
+      - $ref: '#/components/parameters/id'
+      - name: ext
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - pdf
+          - json
+  /api/firma/{t}:
+    get:
+      tags:
+      - Firma
+      summary: Datos del documento y del firmante
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/archivo:
+    get:
+      tags:
+      - Firma
+      summary: PDF a firmar (o copia firmada)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/passkey/opciones:
+    post:
+      tags:
+      - Firma
+      summary: Pide el desafío para crear la passkey del firmante
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '403':
+          description: El enlace de la copia no permite firmar ni rechazar
+        '409':
+          description: El documento no espera esta firma
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/passkey/verificar:
+    post:
+      tags:
+      - Firma
+      summary: Registra la passkey del firmante
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '403':
+          description: El enlace de la copia no permite firmar ni rechazar
+        '409':
+          description: El documento no espera esta firma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaPasskey'
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/opciones:
+    post:
+      tags:
+      - Firma
+      summary: Pide el desafío de firma (hash de vínculo)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '403':
+          description: El enlace de la copia no permite firmar ni rechazar
+        '409':
+          description: El documento no espera esta firma
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/firmar:
+    post:
+      tags:
+      - Firma
+      summary: Registra la firma
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '403':
+          description: El enlace de la copia no permite firmar ni rechazar
+        '409':
+          description: El documento no espera esta firma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RespuestaPasskey'
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/firma/{t}/rechazar:
+    post:
+      tags:
+      - Firma
+      summary: Rechaza el documento con un motivo
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '403':
+          description: El enlace de la copia no permite firmar ni rechazar
+        '409':
+          description: El documento no espera esta firma
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - motivo
+              properties:
+                motivo:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+      parameters:
+      - $ref: '#/components/parameters/t'
+  /api/verificar:
+    post:
+      tags:
+      - Evidencia
+      summary: Verificación pública de un certificado
+      responses:
+        '200':
+          description: Resultado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Verificacion'
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+      description: Compara la clave del emisor con las claves conocidas de FirmAuth.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - documento
+              - certificado
+              properties:
+                documento:
+                  type: string
+                  format: byte
+                certificado:
+                  $ref: '#/components/schemas/Certificado'
+  /api/evidencia/clave-publica:
+    get:
+      tags:
+      - Evidencia
+      summary: Clave pública del emisor (PEM)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+  /api/evidencia/emisor:
+    get:
+      tags:
+      - Evidencia
+      summary: Huella y claves reconocidas del emisor
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+  /api/auditoria/documentos/{id}:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Trazabilidad de un documento
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso AUD_VER
+      security:
+      - sesion: []
+      x-permiso: AUD_VER
+      parameters:
+      - $ref: '#/components/parameters/id'
+  /api/auditoria/sesiones:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Ingresos y cierres de sesión
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso AUD_VER
+      security:
+      - sesion: []
+      x-permiso: AUD_VER
+      parameters:
+      - name: desde
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        schema:
+          type: string
+          format: date
+  /api/reportes/tiempos:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Tiempo promedio hasta la firma por tipo y mes
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso REP_VER
+      security:
+      - sesion: []
+      x-permiso: REP_VER
+  /api/reportes/resultados:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Resultados por usuario
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso REP_VER
+      security:
+      - sesion: []
+      x-permiso: REP_VER
+  /api/dev/buzon:
+    get:
+      tags:
+      - Sistema
+      summary: Buzón de correo simulado (solo existe en las pruebas automáticas)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '404':
+          description: Fuera de las pruebas automáticas
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: fa_sid
+      description: Sesión iniciada con passkey
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    fid:
+      name: fid
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+    t:
+      name: t
+      in: path
+      required: true
+      description: Enlace personal (token de 43 caracteres). Solo se guarda su hash.
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9_-]{16,128}$
+  schemas:
+    Error:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: string
+        id:
+          type: string
+          format: uuid
+    Ok:
+      type: object
+      properties:
+        ok:
+          type: boolean
+    RespuestaPasskey:
+      type: object
+      description: Respuesta WebAuthn serializada por @simplewebauthn/browser
+      required:
+      - response
+      properties:
+        response:
+          type: object
+    Firmante:
+      type: object
+      required:
+      - nombre
+      - email
+      properties:
+        nombre:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 120
+    NuevoDocumento:
+      type: object
+      required:
+      - titulo
+      - tipo
+      - archivo
+      - tipoMime
+      - firmantes
+      - diasVencimiento
+      properties:
+        titulo:
+          type: string
+          minLength: 3
+          maxLength: 160
+        tipo:
+          type: string
+        archivo:
+          type: string
+          format: byte
+          description: PDF de hasta 20 MB en base64
+        tipoMime:
+          type: string
+          enum:
+          - application/pdf
+        firmantes:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/Firmante'
+        ordenSecuencial:
+          type: boolean
+          default: true
+        diasVencimiento:
+          type: integer
+          minimum: 1
+          maximum: 30
+    Certificado:
+      type: object
+      description: Archivo verificable (formato firmauth-evidencia/2)
+      properties:
+        formato:
+          type: string
+          example: firmauth-evidencia/2
+        emisor:
+          type: object
+        dossier:
+          type: object
+        firmaEmisor:
+          type: string
+    Verificacion:
+      type: object
+      properties:
+        integro:
+          type: boolean
+        emisorConfirmado:
+          type: boolean
+        chequeos:
+          type: array
+          items:
+            type: object
+            properties:
+              nombre:
+                type: string
+              ok:
+                type: boolean
+              detalle:
+                type: string
+              obligatorio:
+                type: boolean
+  responses: {}
