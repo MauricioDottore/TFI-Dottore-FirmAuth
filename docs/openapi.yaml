@@ -1106,6 +1106,33 @@ paths:
       x-permiso: AUD_VER
       parameters:
       - $ref: '#/components/parameters/id'
+  /api/auditoria/documentos/{id}/excel:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Trazabilidad de un documento exportada a Excel (.xlsx)
+      responses:
+        '200':
+          description: Libro de Excel
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso AUD_VER
+      security:
+      - sesion: []
+      x-permiso: AUD_VER
+      parameters:
+      - $ref: '#/components/parameters/id'
   /api/auditoria/sesiones:
     get:
       tags:
@@ -1114,6 +1141,42 @@ paths:
       responses:
         '200':
           description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso AUD_VER
+      security:
+      - sesion: []
+      x-permiso: AUD_VER
+      parameters:
+      - name: desde
+        in: query
+        schema:
+          type: string
+          format: date
+      - name: hasta
+        in: query
+        schema:
+          type: string
+          format: date
+  /api/auditoria/sesiones/excel:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Ingresos y cierres de sesión exportados a Excel (.xlsx), sin tope de filas
+      responses:
+        '200':
+          description: Libro de Excel
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
         '400':
           description: Dato inválido
           content:
@@ -1186,6 +1249,58 @@ paths:
       security:
       - sesion: []
       x-permiso: REP_VER
+  /api/reportes/tablero:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Tablero de indicadores del período (KPIs, firmas por semana, embudo, tiempos, usuarios, demorados)
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso REP_VER
+      security:
+      - sesion: []
+      x-permiso: REP_VER
+      parameters:
+      - $ref: '#/components/parameters/periodo'
+  /api/reportes/tablero/excel:
+    get:
+      tags:
+      - Auditoría y reportes
+      summary: Tablero de indicadores exportado a Excel (.xlsx)
+      responses:
+        '200':
+          description: Libro de Excel
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: {}
+        '400':
+          description: Dato inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Demasiados pedidos
+        '401':
+          description: Sin sesión
+        '403':
+          description: Falta el permiso REP_VER
+      security:
+      - sesion: []
+      x-permiso: REP_VER
+      parameters:
+      - $ref: '#/components/parameters/periodo'
   /api/dev/buzon:
     get:
       tags:
@@ -1212,6 +1327,13 @@ components:
       name: fa_sid
       description: Sesión iniciada con passkey
   parameters:
+    periodo:
+      name: periodo
+      in: query
+      description: Días hacia atrás (por defecto 90)
+      schema:
+        type: string
+        enum: ['30', '90', '365']
     id:
       name: id
       in: path

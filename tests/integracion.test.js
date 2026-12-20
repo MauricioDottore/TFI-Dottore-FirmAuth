@@ -197,6 +197,22 @@ test('IT-13 la trazabilidad y el reporte de sesiones muestran lo ocurrido', opci
   const s = await admin.get('/api/auditoria/sesiones');
   const a = s.datos.resumen.find((x) => x.usuario === 'admin');
   assert.ok(Number(a.logins_exitosos) >= 1 && Number(a.logins_fallidos) >= 1);
+  // Los intentos con un usuario inexistente no son de ninguna organización: no se muestran.
+  assert.ok(!s.datos.resumen.some((x) => x.usuario === '(desconocido)'));
+  assert.ok(!s.datos.detalle.some((x) => x.nombre_usuario === '(desconocido)'));
+  // La trazabilidad viene lista para mostrar.
+  assert.ok(t.datos.trazabilidad.every((x) => x.sujeto && x.campoNombre && x.operacionNombre));
+});
+
+test('IT-13b la auditoría y el tablero se exportan a Excel', opciones, async () => {
+  for (const ruta of [`/api/auditoria/documentos/${estado.doc}/excel`, '/api/auditoria/sesiones/excel', '/api/reportes/tablero/excel?periodo=30']) {
+    const r = await admin.get(ruta);
+    assert.equal(r.status, 200, ruta);
+    assert.ok(Buffer.isBuffer(r.datos) && r.datos.length > 0, ruta);
+  }
+  const t = await admin.get('/api/reportes/tablero?periodo=365');
+  assert.equal(t.status, 200);
+  assert.ok(t.datos.kpis.enviados >= 1);
 });
 
 test('IT-14 los reportes de gestión cruzan los datos', opciones, async () => {

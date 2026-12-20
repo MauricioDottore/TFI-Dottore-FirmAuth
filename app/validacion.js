@@ -40,7 +40,9 @@ export function opcion(valor, campo, permitidas) {
 export function fecha(valor, campo, { finDelDia = false } = {}) {
   if (valor === undefined || valor === '') return null;
   const t = texto(valor, campo, { max: 30 });
-  const d = new Date(finDelDia && /^\d{4}-\d{2}-\d{2}$/.test(t) ? `${t}T23:59:59` : t);
+  // Una fecha sin hora se toma en hora local (sin esto, JavaScript la interpreta como medianoche UTC).
+  const soloDia = /^\d{4}-\d{2}-\d{2}$/.test(t);
+  const d = new Date(soloDia ? `${t}T${finDelDia ? '23:59:59.999' : '00:00:00'}` : t);
   if (Number.isNaN(d.getTime())) falla(`${campo} no es una fecha válida`);
   return d;
 }

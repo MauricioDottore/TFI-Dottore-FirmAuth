@@ -10,16 +10,51 @@
 <body>
 <main>
   <h1>Reportes de gestión</h1>
-  <p class="bajada">Información para decidir dónde se demoran las firmas y cómo resulta el trabajo de cada usuario.</p>
-  <h2>Tiempo hasta completar la firma, por tipo de documento</h2>
-  <p class="ayuda">Horas promedio desde el envío hasta la última firma. La meta del proyecto es menos de 48 horas (línea punteada).</p>
-  <svg id="g1" class="grafico" viewBox="0 0 760 300" role="img" aria-label="Horas promedio hasta la firma por tipo y mes"></svg>
-  <div class="leyenda" id="ley1"></div>
-  <div class="desplazable mt12"><table class="tabla"><thead><tr><th scope="col">Mes</th><th scope="col">Tipo</th><th scope="col" class="num">Documentos</th><th scope="col" class="num">Horas promedio</th></tr></thead><tbody id="t1"></tbody></table></div>
-  <h2>Resultado de los circuitos por usuario</h2>
-  <svg id="g2" class="grafico" viewBox="0 0 760 260" role="img" aria-label="Documentos completados, rechazados y bloqueados por usuario"></svg>
+  <p class="bajada">Cuánto se firma, cuánto tarda y dónde se traban los circuitos, para decidir dónde actuar.</p>
+  <div id="msg" class="oculto"></div>
+  <div class="barra-acciones mt14">
+    <div class="periodos" role="group" aria-label="Período">
+      <button type="button" data-periodo="30">30 días</button><button type="button" data-periodo="90">90 días</button><button type="button" data-periodo="365">12 meses</button>
+    </div>
+    <a class="boton" id="excel" href="/api/reportes/tablero/excel" download>Exportar a Excel</a>
+  </div>
+  <p class="ayuda" id="rango"></p>
+
+  <section class="kpis" id="kpis" aria-label="Indicadores"></section>
+
+  <h2>Firmas por semana</h2>
+  <p class="ayuda">Firmas realizadas cada semana (de lunes a domingo).</p>
+  <svg id="gSemanas" class="grafico" viewBox="0 0 760 240" role="img" aria-label="Firmas por semana"></svg>
+
+  <div class="grilla-2">
+    <div>
+      <h2>Resultado de los documentos enviados</h2>
+      <p class="ayuda">Estado actual de los documentos enviados en el período.</p>
+      <svg id="gEmbudo" class="grafico" viewBox="0 0 370 230" role="img" aria-label="Resultado de los documentos enviados"></svg>
+    </div>
+    <div>
+      <h2>Tiempo hasta completar, por tipo</h2>
+      <p class="ayuda">Horas (mediana) desde el envío hasta la última firma. Meta: 48 h (línea punteada).</p>
+      <svg id="gTipos" class="grafico" viewBox="0 0 370 230" role="img" aria-label="Horas hasta completar por tipo de documento"></svg>
+    </div>
+  </div>
+
+  <h2>Resultado por usuario</h2>
+  <p class="ayuda">Documentos enviados por cada usuario en el período. La tasa de éxito se calcula sobre los circuitos terminados (no cuenta los que siguen en firma).</p>
+  <svg id="gUsuarios" class="grafico" viewBox="0 0 760 200" role="img" aria-label="Resultado de los circuitos por usuario"></svg>
   <div class="leyenda"><span class="c-verde">Completados</span><span class="c-violeta">En firma</span><span class="c-dorado">Rechazados</span><span class="c-rojo">Bloqueados</span></div>
-  <div class="desplazable mt12"><table class="tabla"><thead><tr><th scope="col">Usuario</th><th scope="col" class="num">Total</th><th scope="col" class="num">Completados</th><th scope="col" class="num">Rechazados</th><th scope="col" class="num">Bloqueados</th><th scope="col" class="num">Tasa de éxito</th></tr></thead><tbody id="t2"></tbody></table></div>
+  <table class="tabla tabla-fija tabla-apilada mt12">
+    <thead><tr><th scope="col">Usuario</th><th scope="col" class="num">Enviados</th><th scope="col" class="num">Completados</th><th scope="col" class="num">En firma</th><th scope="col" class="num">Rechazados</th><th scope="col" class="num">Bloqueados</th><th scope="col" class="num">Tasa de éxito</th></tr></thead>
+    <tbody id="tUsuarios"></tbody>
+  </table>
+
+  <h2>Documentos demorados</h2>
+  <p class="ayuda">En firma desde hace más de 48 horas, los más atrasados primero.</p>
+  <table class="tabla tabla-fija tabla-apilada mt10">
+    <colgroup><col class="w20"><col class="w12"><col class="w12"><col class="w18"><col class="w10"><col class="w10"><col class="w18"></colgroup>
+    <thead><tr><th scope="col">Documento</th><th scope="col">Tipo</th><th scope="col">Usuario</th><th scope="col">Enviado</th><th scope="col" class="num">En firma hace</th><th scope="col" class="num">Pendientes</th><th scope="col">Próximo vencimiento</th></tr></thead>
+    <tbody id="tDemorados"></tbody>
+  </table>
 </main>
 <script type="module" src="js/reportes.js"></script>
 </body>

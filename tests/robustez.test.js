@@ -86,6 +86,9 @@ test('RG-02 los datos mal formados se rechazan con 400 o 404, nunca con una caí
   assert.equal((await admin.get('/api/documentos/99999999999')).status, 404);
   assert.equal((await admin.put('/api/usuarios/abc', { email: 'x@y.test' })).status, 404);
   assert.equal((await admin.get('/api/auditoria/sesiones?desde=no-es-una-fecha')).status, 400);
+  assert.equal((await admin.get('/api/auditoria/sesiones?desde=2026-12-10&hasta=2026-12-01')).status, 400);
+  assert.equal((await admin.get('/api/auditoria/sesiones/excel?desde=no-es-una-fecha')).status, 400);
+  assert.equal((await admin.get('/api/reportes/tablero?periodo=7')).status, 400);
   assert.equal((await admin.get('/api/documentos?estado=Inventado')).status, 400);
   assert.equal((await admin.post('/api/usuarios', { nombreUsuario: 'zeta', email: 'z@z.test', grupos: 'OPERATIVO' })).status, 400, 'grupos debe ser una lista');
   assert.equal((await admin.post('/api/usuarios', { nombreUsuario: 'zeta', email: 'z@z.test', grupos: [1, 2] })).status, 400);

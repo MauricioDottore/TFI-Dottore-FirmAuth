@@ -13,24 +13,34 @@
   <p class="bajada">Cada cambio queda registrado con quién lo hizo, cuándo, el valor anterior y el nuevo. La auditoría no se puede modificar.</p>
   <div id="msg" class="oculto"></div>
   <h2>Trazabilidad de un documento</h2>
-  <form id="formDoc" class="opciones"><label for="doc">Documento</label><select class="max420" id="doc"></select><button type="submit">Consultar</button></form>
+  <div class="barra-acciones">
+    <form id="formDoc" class="opciones"><label for="doc">Documento</label><select class="max420" id="doc"></select><button type="submit">Consultar</button></form>
+    <a class="boton" id="excelDoc" href="#" download>Exportar a Excel</a>
+  </div>
   <p class="ayuda" id="integridad"></p>
-  <div class="desplazable"><table class="tabla">
-    <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Registro</th><th scope="col">Operación</th><th scope="col">Campo</th><th scope="col">Valor anterior</th><th scope="col">Valor nuevo</th></tr></thead>
-    <tbody id="traza"><tr><td colspan="7" class="vacio">Elegí un documento.</td></tr></tbody>
-  </table></div>
+  <table class="tabla tabla-fija tabla-apilada mt10">
+    <colgroup><col class="w14"><col class="w18"><col class="w18"><col class="w38"><col class="w12"></colgroup>
+    <thead><tr><th scope="col">Fecha</th><th scope="col">Quién</th><th scope="col">Sobre qué</th><th scope="col">Cambio</th><th scope="col">Tipo</th></tr></thead>
+    <tbody id="traza"><tr><td colspan="5" class="vacio">Elegí un documento.</td></tr></tbody>
+  </table>
   <h2>Inicios y cierres de sesión</h2>
-  <form id="formSes" class="opciones">
-    <label>Desde <input id="desde" type="date"></label><label>Hasta <input id="hasta" type="date"></label><button type="submit">Consultar</button>
-  </form>
-  <div class="desplazable mt10"><table class="tabla">
+  <div class="barra-acciones">
+    <form id="formSes" class="opciones">
+      <label>Desde <input id="desde" type="date"></label><label>Hasta <input id="hasta" type="date"></label><button type="submit">Consultar</button>
+    </form>
+    <a class="boton" id="excelSes" href="/api/auditoria/sesiones/excel" download>Exportar a Excel</a>
+  </div>
+  <table class="tabla tabla-fija tabla-apilada mt10">
+    <colgroup><col class="w24"><col class="w14"><col class="w18"><col class="w14"><col class="w24"></colgroup>
     <thead><tr><th scope="col">Usuario</th><th scope="col" class="num">Ingresos</th><th scope="col" class="num">Ingresos fallidos</th><th scope="col" class="num">Cierres</th><th scope="col">Último ingreso</th></tr></thead>
     <tbody id="resumen"></tbody>
-  </table></div>
-  <div class="desplazable mt12"><table class="tabla">
+  </table>
+  <table class="tabla tabla-fija tabla-apilada mt12">
+    <colgroup><col class="w20"><col class="w24"><col class="w16"><col class="w16"><col class="w24"></colgroup>
     <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">Evento</th><th scope="col">Resultado</th><th scope="col">IP</th></tr></thead>
     <tbody id="detalle"></tbody>
-  </table></div>
+  </table>
+  <p class="ayuda oculto" id="truncado">Se muestran los últimos 500 eventos. Exportá a Excel para ver todos.</p>
 </main>
 <script type="module" src="js/auditoria.js"></script>
 </body>
